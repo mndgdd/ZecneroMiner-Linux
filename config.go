@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/user"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -45,18 +46,33 @@ func homeDir() string {
 	if h, err := os.UserHomeDir(); err == nil && h != "" {
 		return h
 	}
+	// sudo/cron can start us without HOME; fall back to the passwd entry so the
+	// settings and logs still land in an absolute folder, never in the cwd.
+	if u, err := user.Current(); err == nil && u.HomeDir != "" {
+		return u.HomeDir
+	}
 	return "."
 }
 
+// xdgDir returns an XDG base dir, ignoring relative values (the spec says they
+// are invalid, and a relative one would move the files with the cwd).
+func xdgDir(env string) string {
+	d := os.Getenv(env)
+	if d == "" || !filepath.IsAbs(d) {
+		return ""
+	}
+	return d
+}
+
 func dataDir() string {
-	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+	if d := xdgDir("XDG_DATA_HOME"); d != "" {
 		return filepath.Join(d, "zecnero-miner-gui")
 	}
 	return filepath.Join(homeDir(), ".local", "share", "zecnero-miner-gui")
 }
 
 func configPath() string {
-	base := os.Getenv("XDG_CONFIG_HOME")
+	base := xdgDir("XDG_CONFIG_HOME")
 	if base == "" {
 		base = filepath.Join(homeDir(), ".config")
 	}

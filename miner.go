@@ -130,6 +130,11 @@ func (e *Engine) launch(wallet string, threads, apiPort int, logName string) (*e
 	if e.minerPath == "" {
 		return nil, errors.New("miner binary not found")
 	}
+	// The miner is started inside the data dir; create it first so a machine that
+	// already had xmrig-zecnero installed (no extraction) does not fail here.
+	if err := os.MkdirAll(dataDir(), 0o755); err != nil {
+		return nil, err
+	}
 	args := []string{
 		"--log-file", filepath.Join(dataDir(), logName),
 		"--tls", "--tls-fingerprint", TLSFingerprint,

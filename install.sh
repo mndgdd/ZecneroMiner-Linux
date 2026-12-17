@@ -78,8 +78,17 @@ write_icon() {
   printf '%s\n' "$ICON_SVG" >"$(icons_dir)/zecnero-miner.svg"
 }
 
+# desktop_exec: build the Exec= value. Paths with spaces (e.g. /opt/My Miner/)
+# break the menu entry unless they are quoted; a literal "%" must be doubled
+# because "%" starts a field code in .desktop files.
+desktop_exec() {
+  p="$(printf '%s' "$1" | sed 's/%/%%/g')"
+  printf '"%s"' "$p"
+}
+
 write_desktop_entry() {
   target="$1"
+  exec_line="$(desktop_exec "$target")"
   df="$(desktop_file)"
   mkdir -p "$(dirname "$df")"
   write_icon
@@ -88,7 +97,7 @@ write_desktop_entry() {
 Type=Application
 Name=Zecnero Miner
 Comment=Mine Zecnero (ZMR) with a window
-Exec=$target
+Exec=$exec_line
 Icon=zecnero-miner
 Terminal=false
 StartupNotify=true
