@@ -311,11 +311,25 @@ $('lang').addEventListener('change', async () => {
   await loadLang(lang);
   applyTexts();
   pollState();
+  // Keep it on the server too, so another browser opens in the same language.
+  fetch('api/lang', {
+    method: 'POST',
+    headers: { 'X-Zecnero': '1', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang: lang }),
+  }).catch(() => {});
 });
 
 /* ---------- boot ---------- */
 
 (async () => {
+  buildLangSelect();
+  await pollState();
+  // A browser that never picked a language follows the one saved on the server
+  // (so a fresh browser, or another machine, shows the same language).
+  if (!localStorage.getItem('zecnero.lang') && last && last.lang &&
+      last.lang !== 'auto' && NAMES[last.lang]) {
+    lang = last.lang;
+  }
   await loadLang(lang);
   buildLangSelect();
   applyTexts();

@@ -83,6 +83,20 @@ func (s *server) handler() http.Handler {
 		}
 		writeJSON(w, s.eng.State())
 	})
+	mux.HandleFunc("/api/lang", func(w http.ResponseWriter, r *http.Request) {
+		if !postOK(w, r) {
+			return
+		}
+		var in struct {
+			Lang string `json:"lang"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+		s.eng.SetLang(strings.TrimSpace(in.Lang))
+		writeJSON(w, s.eng.State())
+	})
 	mux.HandleFunc("/api/solo-status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = io.WriteString(w, SoloStatus())

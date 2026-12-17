@@ -71,6 +71,21 @@ func exeDir() string {
 	return filepath.Dir(p)
 }
 
+// SetLang remembers the interface language on the server, so a browser that has
+// never picked one shows the same language instead of the desktop locale.
+func (e *Engine) SetLang(lang string) {
+	if lang == "" {
+		lang = "auto"
+	}
+	e.mu.Lock()
+	e.settings.Lang = lang
+	s := e.settings
+	e.mu.Unlock()
+	if err := saveSettings(s); err != nil {
+		e.logf("save settings failed: %v", err)
+	}
+}
+
 // defaultThreads: half of the logical cores, rounded down to an even number.
 func defaultThreads() int {
 	cores := runtime.NumCPU()
