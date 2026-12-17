@@ -4,6 +4,9 @@
 #   curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 #   ./install.sh                install from this folder (needs dist/ or the binary here)
 #   ./install.sh --system       install to /usr/local/bin (asks for sudo)
+#   ./install.sh --desktop-icon also drop a launcher on the desktop (on by default
+#                               when a desktop session is detected)
+#   ./install.sh --no-desktop-icon   skip the desktop launcher
 #   ./install.sh --uninstall    remove the program (settings are kept)
 set -euo pipefail
 
@@ -12,14 +15,17 @@ BIN="zecnero-miner-gui"
 ASSET="$BIN-linux-amd64.tar.gz"
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo .)"
 MODE="auto"
+DESKTOP_ICON="auto"
 
 for arg in "$@"; do
   case "$arg" in
     --system) MODE="system" ;;
     --uninstall) MODE="uninstall" ;;
     --user) MODE="user" ;;
+    --desktop-icon) DESKTOP_ICON="yes" ;;
+    --no-desktop-icon) DESKTOP_ICON="no" ;;
     -h | --help)
-      sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -94,6 +100,29 @@ EOF
   echo "icon: $(icons_dir)/zecnero-miner.svg"
 }
 
+desktop_dir() {
+  d=""
+  command -v xdg-user-dir >/dev/null 2>&1 && d="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+  if [ -z "$d" ] || [ "$d" = "$HOME" ]; then d="$HOME/Desktop"; fi
+  printf '%s' "$d"
+}
+
+write_desktop_icon() {
+  [ "$DESKTOP_ICON" = "no" ] && return 0
+  dd="$(desktop_dir)"
+  if [ ! -d "$dd" ]; then
+    # "auto" only touches real desktop sessions; --desktop-icon creates it anyway.
+    if [ "$DESKTOP_ICON" = "auto" ] && [ -z "${XDG_CURRENT_DESKTOP:-}" ]; then return 0; fi
+    mkdir -p "$dd" 2>/dev/null || return 0
+  fi
+  if cp "$(desktop_file)" "$dd/zecnero-miner.desktop" 2>/dev/null; then
+    chmod +x "$dd/zecnero-miner.desktop" 2>/dev/null || true
+    # GNOME asks "Allow launching" until the launcher is marked trusted.
+    command -v gio >/dev/null 2>&1 && gio set "$dd/zecnero-miner.desktop" metadata::trusted true 2>/dev/null || true
+    echo "desktop icon: $dd/zecnero-miner.desktop"
+  fi
+}
+
 if [ "$MODE" = "uninstall" ]; then
   say "uninstalling"
   for p in /usr/local/bin/$BIN "$HOME/.local/bin/$BIN"; do
@@ -108,6 +137,9 @@ if [ "$MODE" = "uninstall" ]; then
             "$HOME/.local/share/icons/hicolor/scalable/apps/zecnero-miner.svg" \
             /root/.local/share/icons/hicolor/scalable/apps/zecnero-miner.svg; do
     [ -e "$ic" ] && rm -f "$ic" && echo "removed $ic"
+  done
+  for di in "$(desktop_dir)/zecnero-miner.desktop" "$HOME/Desktop/zecnero-miner.desktop" /root/Desktop/zecnero-miner.desktop; do
+    [ -e "$di" ] && rm -f "$di" && echo "removed $di"
   done
   echo "settings and logs kept in ~/.config/zecnero-miner-gui and ~/.local/share/zecnero-miner-gui"
   exit 0
@@ -153,6 +185,7 @@ else
 fi
 
 write_desktop_entry "$dir/$BIN"
+write_desktop_icon
 
 # Make it a global command: not every distro has ~/.local/bin in PATH.
 add_path() {
