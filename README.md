@@ -1,9 +1,29 @@
-﻿# Zecnero Miner for Linux
+﻿# ZMR Zecnero Miner for Linux (x86_64)
 
-A desktop miner for **Zecnero (ZMR)** on Linux x86_64. One self-contained binary:
-the official `xmrig-zecnero` miner is inside it, the window is a local page served
-on `127.0.0.1`, and 19 languages are built in. On machines without a desktop it
-falls back to a terminal interface.
+Desktop and server miner for the Zecnero mobile/desktop mining lineup. One
+self-contained binary: the official `xmrig-zecnero` miner is inside it, the window
+is a local page served on `127.0.0.1`, and 19 languages are built in. On machines
+without a desktop it falls back to a terminal interface.
+
+## About ZMR
+
+Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainnet launched on **December 12, 2026 at 16:00 UTC**; the testnet had been live since September 24, 2026.
+
+- **Technology:** Zecnero is a fork of Zcash's Rust node Zebra and uses Zcash shielded addresses and zero-knowledge proofs. Payments are Orchard-only; mining rewards are the main transparent exception and must be shielded before they can be spent.
+- **Mining algorithm:** RandomX v2 with Zecnero's own salt, `rx/zecnero2`. It is designed for ordinary CPUs, so a supported CPU can mine without an ASIC or GPU.
+- **Supply:** The target cap is about 21 million ZMR. The protocol's final issuance is `20,999,993.5652 ZMR` after 30 halvings. The initial block reward is `6.25 ZMR`, halving every `1,680,000` blocks.
+- **Early issuance:** Shortly after launch, only about 17,000 ZMR had been issued. At block `2,840`, total block subsidy was approximately `17,750 ZMR`, including the 3% founder stream; the miner share before pool fees was approximately `17,218 ZMR`.
+- **Mining estimate:** An early-network estimate is about **0.2 ZMR per day per 1 kH/s**, before pool fees and difficulty changes. Actual earnings vary with network hashrate, difficulty, pool fees, uptime, and hardware efficiency.
+
+## Download
+
+- **Linux binary:** [zecnero-miner-gui](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/zecnero-miner-gui) (x86_64, static)
+- **Package (binary + installer + README):** [zecnero-miner-gui-linux-amd64.tar.gz](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/zecnero-miner-gui-linux-amd64.tar.gz)
+- **Release page:** [Latest Release](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest)
+- **Android APK:** [ZecneroMiner.apk](https://github.com/mndgdd/ZecneroMiner/releases/latest)
+- **Windows:** [ZecneroMiner-Windows](https://github.com/mndgdd/ZecneroMiner-Windows)
+
+## Features
 
 * Pool mode: `stratum.zecnero.org:3334` (TLS, certificate pinned)
 * Window: hashrate (10 s / 60 s / 15 min), ping, uptime, mined ZMR, log, wallet
@@ -11,6 +31,7 @@ falls back to a terminal interface.
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
+* 19 languages: English, Español, Français, Deutsch, Português, Русский, 简体中文, 繁體中文, 日本語, 한국어, العربية, हिन्दी, Türkçe, Tiếng Việt, Bahasa Indonesia, Italiano, Nederlands, Polski, ไทย
 
 ---
 
@@ -145,5 +166,9 @@ The Zecnero miner binary bundled here is the official release from
 `downloads.zecnero.org` (mainnet-v1.0.0, SHA256 `19c2fbb3…35bd`), and belongs to
 its authors. This window, installer and translations are offered as-is, without
 warranty; mining earns nothing if the pool finds no blocks for your address.
+
+## Screenshot
+
+![Zecnero Miner running on Linux x86_64](docs/images/linux-running.png)
 
 
