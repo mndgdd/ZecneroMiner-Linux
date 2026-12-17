@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs Zecnero Miner for Linux (x86_64).
 #
-#   curl -fsSL https://raw.githubusercontent.com/mndgdd/ZecneroMiner-Linux/main/install.sh | bash
+#   curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 #   ./install.sh                install from this folder (needs dist/ or the binary here)
 #   ./install.sh --system       install to /usr/local/bin (asks for sudo)
 #   ./install.sh --uninstall    remove the program (settings are kept)

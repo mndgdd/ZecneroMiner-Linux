@@ -1,4 +1,4 @@
-# Zecnero Miner for Linux
+﻿# Zecnero Miner for Linux
 
 A desktop miner for **Zecnero (ZMR)** on Linux x86_64. One self-contained binary:
 the official `xmrig-zecnero` miner is inside it, the window is a local page served
@@ -18,7 +18,7 @@ falls back to a terminal interface.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mndgdd/ZecneroMiner-Linux/main/install.sh | bash
+curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 ```
 
 The script puts `zecnero-miner-gui` in `~/.local/bin` (or `/usr/local/bin` when
@@ -144,7 +144,7 @@ warranty; mining earns nothing if the pool finds no blocks for your address.
 ### 安装
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mndgdd/ZecneroMiner-Linux/main/install.sh | bash
+curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 ```
 
 装好后命令行输入 `zecnero-miner-gui` 即可；也可以在应用菜单里点“Zecnero Miner”。
@@ -192,3 +192,4 @@ x86_64 的 Debian/Ubuntu、Fedora/RHEL、Arch、openSUSE、Alpine、WSL2 上都�
 * 只监听 `127.0.0.1`，改状态的请求需要自定义请求头，外部网页无法操控。
 * 内置矿工是官方发行版（mainnet-v1.0.0，SHA256 `19c2fbb3…35bd`），版权归其作者。
 * 本程序按现状提供，不承诺收益。
+
