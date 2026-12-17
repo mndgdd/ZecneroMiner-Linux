@@ -6,12 +6,11 @@ on `127.0.0.1`, and 19 languages are built in. On machines without a desktop it
 falls back to a terminal interface.
 
 * Pool mode: `stratum.zecnero.org:3334` (TLS, certificate pinned)
-* Window: hashrate, shares, ping, uptime, mined ZMR, log, wallet field, threads
+* Window: hashrate (10 s / 60 s / 15 min), ping, uptime, mined ZMR, log, wallet
+  field, threads, pool/solo mode
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
-
-中文说明见下方 [中文](#中文说明)。
 
 ---
 
@@ -22,13 +21,26 @@ curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download
 ```
 
 The script puts `zecnero-miner-gui` in `~/.local/bin` (or `/usr/local/bin` when
-run as root), adds a menu entry, and keeps your settings on upgrades.
+run as root), adds that directory to `PATH` in `~/.profile`, `~/.bashrc` and
+`~/.zshrc` (only if it is not already there), and adds a menu entry. Upgrades
+keep your settings.
 
-Manual install:
+After the first install, open a new shell once (or run `hash -r`), then the
+command works from any directory:
+
+```bash
+zecnero-miner-gui --version        # global command
+command -v zecnero-miner-gui       # where it landed
+```
+
+Manual install — put the binary somewhere on `PATH`:
 
 ```bash
 tar -xzf zecnero-miner-gui-linux-amd64.tar.gz
-sudo install -m 0755 zecnero-miner-gui /usr/local/bin/
+sudo install -m 0755 zecnero-miner-gui /usr/local/bin/      # root: for all users
+# or, without root:
+mkdir -p ~/.local/bin && install -m 0755 zecnero-miner-gui ~/.local/bin/
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 zecnero-miner-gui
 ```
 
@@ -134,62 +146,4 @@ The Zecnero miner binary bundled here is the official release from
 its authors. This window, installer and translations are offered as-is, without
 warranty; mining earns nothing if the pool finds no blocks for your address.
 
----
-
-## 中文说明
-
-**Zecnero（ZMR）Linux 图形界面矿工**，单文件：官方 `xmrig-zecnero` 已经编译进程序里，
-界面是 `127.0.0.1` 上的本地页面，19 种语言内置；没有桌面环境的机器自动进入终端模式。
-
-### 安装
-
-```bash
-curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
-```
-
-装好后命令行输入 `zecnero-miner-gui` 即可；也可以在应用菜单里点“Zecnero Miner”。
-手动安装：下载 `zecnero-miner-gui-linux-amd64.tar.gz`，解压后把二进制放进
-`/usr/local/bin`。自己编译用 `./build.sh`（需要 Go 1.21+ 与 xz，脚本会自动下载官方
-矿工并校验 SHA256）。
-
-### 支持哪些 Linux
-
-程序和内置矿工都是**静态链接**（没有解释器、没有 `GLIBC_*` 符号），同一个文件在
-x86_64 的 Debian/Ubuntu、Fedora/RHEL、Arch、openSUSE、Alpine、WSL2 上都能直接运行。
-已在 Ubuntu 24.04（WSL2，内核 5.10）实测：带固定证书的矿池 TLS、份额、
-暂停/恢复/退出、终端模式全部正常。
-
-要求：
-
-* x86_64（`uname -m` 为 `x86_64`），官方矿工只有这一种架构
-* 装了 `ca-certificates`（精简镜像常常没有，`install.sh` 会提示）
-* 想要窗口就需要浏览器和 `xdg-open`/`gio`，否则自动用 `--cli` 或 `--headless`；
-  故意不装 systemd 服务，不会在你看不见的地方后台常驻
-
-### 使用
-
-* `zecnero-miner-gui`：打开窗口（浏览器标签 `http://127.0.0.1:31337/`），可以最小化；
-  关掉标签不影响挖矿，程序还在终端里跑。
-* `--cli`：纯终端界面（服务器、无桌面系统）；`--headless`：只开页面不开浏览器，
-  配合 `ssh -L 31337:127.0.0.1:31337` 远程查看；`--no-start`：先开页面不挖矿。
-* 页面上有：算力（10 秒 / 60 秒 / 15 分钟）、份额、延迟、运行时长、矿池已挖、
-  钱包输入、线程、矿池/单挖模式、日志。暂停 / 重启 / 退出都在页面上。
-
-### 钱包与线程
-
-* 钱包必须是 `nu1` 开头的 Zecnero 地址。
-* 线程默认取逻辑核心数的一半，且只给偶数（RandomX 每个线程约需 2 MB 三级缓存）。
-
-### 单挖（solo）
-
-本程序不重复实现节点：单挖需要官方 `zecnerod` 节点、bridge 和官方挖矿密钥。
-先执行 `curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash`，
-再在页面里选 Solo（或命令行 `zecnero-miner mode solo`）。此时收益进入官方挖矿密钥
-（`~/zecnero/MINING-KEY.txt`），不是页面上填的钱包。
-
-### 说明
-
-* 只监听 `127.0.0.1`，改状态的请求需要自定义请求头，外部网页无法操控。
-* 内置矿工是官方发行版（mainnet-v1.0.0，SHA256 `19c2fbb3…35bd`），版权归其作者。
-* 本程序按现状提供，不承诺收益。
 
