@@ -4,6 +4,7 @@
 #
 #   ./build.sh              build for linux/amd64 into dist/
 #   ./build.sh --refresh    download the official miner again
+#   GARBLE=1 ./build.sh     obfuscate with garble (names and string literals)
 #   ARCH=arm64 ./build.sh   build for another architecture (needs that miner)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -46,7 +47,14 @@ VERSION="$(sed -n 's/^[[:space:]]*AppVersion = "\(.*\)"/\1/p' config.go | head -
 
 mkdir -p dist
 say "building linux/$ARCH v$VERSION"
-CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" "$GO" build -trimpath -ldflags "-s -w" -o "dist/zecnero-miner-gui" .
+BUILD=("$GO" build)
+if [ "${GARBLE:-0}" = "1" ]; then
+  command -v garble >/dev/null 2>&1 ||
+    { echo "garble not found: GOPROXY=https://goproxy.cn go install mvdan.cc/garble@latest" >&2; exit 1; }
+  BUILD=(garble -literals build)
+  say "obfuscating with garble"
+fi
+CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" "${BUILD[@]}" -trimpath -ldflags "-s -w" -o "dist/zecnero-miner-gui" .
 
 NAMETAR="zecnero-miner-gui-linux-$ARCH"
 rm -rf "dist/$NAMETAR" && mkdir -p "dist/$NAMETAR"
