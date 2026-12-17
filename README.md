@@ -47,7 +47,7 @@ no `GLIBC_*` symbols), so one file runs on any x86_64 distribution.
 | Alpine (musl) | ✅ Supported | Run `apk add ca-certificates` first; without a desktop it uses `--cli` |
 | Servers over SSH, no desktop | ⚠️ Terminal mode | `--cli`, or `--headless` plus `ssh -L 31337:127.0.0.1:31337` for the page |
 | Any 32-bit x86 system (`i386`/`i686`) | ❌ Not supported | The official miner is published for x86_64 only |
-| ARM64 (Raspberry Pi 4/5, Ampere, ARM VMs) | ❌ Not supported | Same reason: no official ARM miner |
+| ARM64 (Raspberry Pi 4/5, Ampere, ARM VMs) | ❌ Not supported (no official miner) | xmrig itself runs on ARM: build `xmrig-zecnero` from source for linux/arm64, put it at `assets/xmrig-zecnero-arm64`, then `ARCH=arm64 ./build.sh` |
 
 Requirements: `uname -m` must be `x86_64`, `ca-certificates` must be installed for
 TLS to the pool, and a browser plus `xdg-open`/`gio` for the window. There is no

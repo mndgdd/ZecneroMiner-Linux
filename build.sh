@@ -11,9 +11,20 @@ cd "$(dirname "$0")"
 
 GO="${GO:-go}"
 ARCH="${ARCH:-amd64}"
-MINER_URL="https://downloads.zecnero.org/mainnet-v1.0.0/xmrig-zecnero-linux-x86_64.tar.xz"
-MINER_SHA256="19c2fbb3b0de29a982b2f36d881851baffaa8f3c013360ff287e40f4d4d135bd"
-ASSET="assets/xmrig-zecnero"
+# The official publisher ships the miner for x86_64 only. For another
+# architecture put a miner built from the published source at the path below.
+case "$ARCH" in
+  amd64)
+    MINER_URL="https://downloads.zecnero.org/mainnet-v1.0.0/xmrig-zecnero-linux-x86_64.tar.xz"
+    MINER_SHA256="19c2fbb3b0de29a982b2f36d881851baffaa8f3c013360ff287e40f4d4d135bd"
+    ASSET="assets/xmrig-zecnero"
+    ;;
+  *)
+    MINER_URL=""
+    MINER_SHA256=""
+    ASSET="assets/xmrig-zecnero-$ARCH"
+    ;;
+esac
 # Inside the repository, not /tmp: on Windows, antivirus may block reading the
 # extracted Linux miner outside the project folder.
 TMP="$(mktemp -d "$(pwd)/.build.XXXXXX")"
@@ -26,7 +37,7 @@ if ! command -v "$GO" >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ "${1:-}" = "--refresh" ] || [ ! -s "$ASSET" ] || [ "$(wc -c <"$ASSET")" -lt 1048576 ]; then
+if [ -n "$MINER_URL" ] && { [ "${1:-}" = "--refresh" ] || [ ! -s "$ASSET" ] || [ "$(wc -c <"$ASSET")" -lt 1048576 ]; }; then
   say "downloading the official miner"
   curl -fsSL --retry 3 -o "$TMP/miner.tar.xz" "$MINER_URL"
   got="$(sha256sum "$TMP/miner.tar.xz" | cut -d' ' -f1)"
@@ -42,6 +53,14 @@ if [ "${1:-}" = "--refresh" ] || [ ! -s "$ASSET" ] || [ "$(wc -c <"$ASSET")" -lt
   [ -n "$miner" ] || { echo "no xmrig-zecnero in the tarball" >&2; exit 1; }
   install -m 0755 "$miner" "$ASSET"
   echo "miner: $(sha256sum "$ASSET")"
+fi
+
+if [ ! -s "$ASSET" ]; then
+  echo "No usable miner at $ASSET." >&2
+  echo "The official publisher ships xmrig-zecnero for x86_64 Linux only." >&2
+  echo "Build one from the published source for linux/$ARCH and place it at $ASSET," >&2
+  echo "then run: ARCH=$ARCH ./build.sh" >&2
+  exit 1
 fi
 
 VERSION="$(sed -n 's/^[[:space:]]*AppVersion = "\(.*\)"/\1/p' config.go | head -1)"
