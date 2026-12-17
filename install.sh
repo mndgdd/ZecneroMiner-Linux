@@ -49,25 +49,49 @@ install_dir() {
   esac
 }
 
+is_system_install() {
+  case "$(install_dir)" in /usr/local/*) return 0 ;; *) return 1 ;; esac
+}
+
+applications_dir() {
+  if is_system_install; then echo "/usr/share/applications"; else printf '%s/.local/share/applications' "$HOME"; fi
+}
+
+icons_dir() {
+  if is_system_install; then echo "/usr/share/icons/hicolor/scalable/apps"; else printf '%s/.local/share/icons/hicolor/scalable/apps' "$HOME"; fi
+}
+
 desktop_file() {
-  printf '%s/.local/share/applications/zecnero-miner.desktop' "$HOME"
+  printf '%s/zecnero-miner.desktop' "$(applications_dir)"
+}
+
+ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7931A"/><stop offset="1" stop-color="#B45309"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="#101826"/><circle cx="128" cy="128" r="78" fill="none" stroke="url(#g)" stroke-width="10" opacity=".55"/><path d="M84 88h88l-56 80h56" fill="none" stroke="url(#g)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+write_icon() {
+  mkdir -p "$(icons_dir)"
+  printf '%s\n' "$ICON_SVG" >"$(icons_dir)/zecnero-miner.svg"
 }
 
 write_desktop_entry() {
   target="$1"
   df="$(desktop_file)"
   mkdir -p "$(dirname "$df")"
+  write_icon
   cat >"$df" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Zecnero Miner
 Comment=Mine Zecnero (ZMR) with a window
 Exec=$target
+Icon=zecnero-miner
 Terminal=false
+StartupNotify=true
 Categories=Network;
 Keywords=zecnero;zmr;mining;miner;
 EOF
+  command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$(applications_dir)" >/dev/null 2>&1 || true
   echo "menu entry: $df"
+  echo "icon: $(icons_dir)/zecnero-miner.svg"
 }
 
 if [ "$MODE" = "uninstall" ]; then
@@ -75,7 +99,16 @@ if [ "$MODE" = "uninstall" ]; then
   for p in /usr/local/bin/$BIN "$HOME/.local/bin/$BIN"; do
     [ -e "$p" ] && rm -f "$p" && echo "removed $p"
   done
-  rm -f "$(desktop_file)"
+  for df in /usr/share/applications/zecnero-miner.desktop \
+            "$HOME/.local/share/applications/zecnero-miner.desktop" \
+            /root/.local/share/applications/zecnero-miner.desktop; do
+    [ -e "$df" ] && rm -f "$df" && echo "removed $df"
+  done
+  for ic in /usr/share/icons/hicolor/scalable/apps/zecnero-miner.svg \
+            "$HOME/.local/share/icons/hicolor/scalable/apps/zecnero-miner.svg" \
+            /root/.local/share/icons/hicolor/scalable/apps/zecnero-miner.svg; do
+    [ -e "$ic" ] && rm -f "$ic" && echo "removed $ic"
+  done
   echo "settings and logs kept in ~/.config/zecnero-miner-gui and ~/.local/share/zecnero-miner-gui"
   exit 0
 fi
