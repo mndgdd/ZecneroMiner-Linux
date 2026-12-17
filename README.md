@@ -33,8 +33,6 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 ```
 
-Release page: [Latest Release](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest)
-
 ## Which Linux
 
 Both the program and the bundled miner are **statically linked** (no interpreter,
