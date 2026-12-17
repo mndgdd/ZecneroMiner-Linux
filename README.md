@@ -167,6 +167,7 @@ Mining rewards are paid automatically once the accumulated balance reaches **0.5
 | `xmrig-zecnero not found` | you replaced the binary with a build that has no miner inside: run `install.sh`, or put the official `xmrig-zecnero` next to the program. |
 | 0 H/s with accepted shares | CPU is throttled or the pool rejected the TLS pin because a proxy rewrites traffic. |
 | Solo option does nothing | the official node is not installed; see above. |
+| Some languages show boxes (□) | the browser has no font for that script, not a program problem: `apt install fonts-noto-cjk fonts-noto-core` (Debian/Ubuntu), `dnf install google-noto-sans-cjk-fonts google-noto-sans-fonts` (Fedora), `pacman -S noto-fonts noto-fonts-cjk` (Arch), `apk add font-noto font-noto-cjk` (Alpine). Text falls back to English if a language file cannot be loaded. |
 
 ## Releasing (for the repository owner)
 
