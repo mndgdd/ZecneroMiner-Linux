@@ -78,6 +78,63 @@ ssh -L 31337:127.0.0.1:31337 user@server
 The page listens on `127.0.0.1` only, and every state-changing request needs a
 header a foreign website cannot set, so nothing on the internet can drive it.
 
+## Tutorial
+
+### 1. Create a wallet address
+
+Before starting mining, create a Zecnero wallet and copy its receiving address.
+
+Web wallet: <a href="https://wallet.zecnero.org/" target="_blank" rel="noopener noreferrer">https://wallet.zecnero.org/</a>
+
+The mining payout address is the long `nu1...` string shown on the **Receive** page.
+
+1. Open the **Zecnero Wallet** app.
+2. Confirm that the selected network is **Mainnet**.
+3. Tap **Create wallet** to generate a new wallet address.
+4. If you already have a wallet, tap **Import wallet** and restore it with your recovery phrase.
+5. Back up the 24-word recovery phrase offline. The safest way is to handwrite all 24 English words on paper or in a notebook and keep it somewhere safe. If you keep it as a text file, do not store it in plain text: create a `.txt` file, write all 24 English words into it, compress it into an encrypted ZIP with a strong password, and only then upload the encrypted archive to cloud drives. To avoid forgetting the password, use a long, unique password that you can remember. After creating the encrypted ZIP, test it by entering the password several times and reopening the archive to confirm the password works and the file is not corrupted. To avoid forgetting the recovery phrase, keep the encrypted ZIP backup on different cloud drives or other storage locations. Never share the phrase or upload an unencrypted file.
+6. Wait for the wallet to finish initial setup.
+
+![Zecnero Wallet create wallet screen](docs/images/create-wallet.png)
+
+### 2. Open the Receive page
+
+After the wallet is created, open the receive page to obtain the deposit address.
+
+1. On the wallet home screen, tap **Receive**.
+2. Use **Receive** to obtain the deposit address.
+
+![Zecnero Wallet Receive button](docs/images/receive-address.png)
+
+### 3. Copy your wallet address
+
+On the Receive page, copy the full ZMR address below the QR code. If the app shows a copy button, tap it; otherwise, long-press the address text and select **Copy**.
+
+1. Confirm that the copied address matches the address shown on the screen.
+2. Paste it into the miner's wallet address or reward address setting.
+3. Verify the address again before starting mining.
+
+![Copy the ZMR wallet address](docs/images/copy-wallet-address.png)
+
+### 4. Paste the address and confirm mining is running
+
+1. Start the miner with `zecnero-miner-gui`.
+2. Paste the copied `nu1...` wallet address into the **Wallet address** field.
+3. Set the number of main threads if needed.
+4. Click **Save & apply**.
+5. Click **Resume** to start mining.
+6. If the `H/s` hashrate value is displayed and updating, the miner is running.
+
+![Zecnero Miner for Linux running](docs/images/linux-running.png)
+
+After opening the miner, it can continue running when the application window is minimized, so other applications can be used while mining.
+
+Opening other programs will slow the miner down and reduce the displayed H/s, because every running program shares the same CPU. This is normal behavior. If the hashrate drops after opening another program, close that program and return to the miner to restore the hashrate. The hashrate is most stable when the miner is the only program actively running.
+
+### Payout
+
+Mining rewards are paid automatically once the accumulated balance reaches **0.5 ZMR**. No manual withdrawal is required; the reward is sent directly to the mining address you filled in (your wallet address).
+
 ## Wallets and threads
 
 * The wallet field must be a Zecnero address starting with `nu1`. Yours is used
@@ -126,9 +183,4 @@ The Zecnero miner binary bundled here is the official release from
 `downloads.zecnero.org` (mainnet-v1.0.0, SHA256 `19c2fbb3…35bd`), and belongs to
 its authors. This window, installer and translations are offered as-is, without
 warranty; mining earns nothing if the pool finds no blocks for your address.
-
-## Screenshot
-
-![Zecnero Miner running on Linux x86_64](docs/images/linux-running.png)
-
 
