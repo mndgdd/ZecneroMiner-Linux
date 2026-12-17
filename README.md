@@ -179,6 +179,12 @@ gh release create v1.0.0 dist/zecnero-miner-gui dist/zecnero-miner-gui-linux-amd
 the newest release; the CI workflow in `.github/workflows/build.yml` builds the
 same files on every tag.
 
+## Important
+
+Mine only on your own devices. Do not mine on a work or school computer, and do
+not use rented or leased servers, because some server terms and conditions
+prohibit mining.
+
 ## Notice
 
 The Zecnero miner binary bundled here is the official release from
