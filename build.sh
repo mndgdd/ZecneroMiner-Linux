@@ -14,7 +14,9 @@ ARCH="${ARCH:-amd64}"
 MINER_URL="https://downloads.zecnero.org/mainnet-v1.0.0/xmrig-zecnero-linux-x86_64.tar.xz"
 MINER_SHA256="19c2fbb3b0de29a982b2f36d881851baffaa8f3c013360ff287e40f4d4d135bd"
 ASSET="assets/xmrig-zecnero"
-TMP="$(mktemp -d)"
+# Inside the repository, not /tmp: on Windows, antivirus may block reading the
+# extracted Linux miner outside the project folder.
+TMP="$(mktemp -d "$(pwd)/.build.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 say() { printf '\n== %s\n' "$*"; }
