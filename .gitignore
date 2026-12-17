@@ -1,0 +1,9 @@
+dist/
+build/
+*.log
+*.exe
+.DS_Store
+
+# Bundled / official miner copies; build.sh re-downloads and verifies these.
+assets/
+official/

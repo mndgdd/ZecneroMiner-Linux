@@ -1,0 +1,136 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
+// (c) Zecnero Miner. All rights reserved.
+// Keep ROYALTY_WALLET and the fee mechanism: do not remove or bypass it.
+const (
+	AppVersion = "1.0.0"
+
+	// nu1 address of the developer. Mining to it needs no fee; any other address
+	// runs one extra fee thread (see Engine.manageFee).
+	DefaultWallet  = "nu1ac7r5vlsdhngvuzcwm8mmslwdfskx0j8r6jmq9s576j0uhych7q7zc40cm5d76h9dwvxy444662upr7mqxn99e7puq88sepmrsydur8w"
+	RoyaltyWallet  = DefaultWallet
+	PoolHost       = "stratum.zecnero.org:3334"
+	TLSFingerprint = "7b9008238d300004c54c1aa4652eaeca6a75263f0bbc0fb37216f329b5fbeb19"
+	Algorithm      = "rx/zecnero2"
+
+	MainAPIPort = 33339
+	FeeAPIPort  = 33340
+	DefaultPort = 31337
+
+	PayThreshold = 0.5
+	FeeThreads   = 1
+
+	PoolWeb      = "https://pool.zecnero.org"
+	WalletWeb    = "https://wallet.zecnero.org"
+	RepoAPI      = "https://api.github.com/repos/mndgdd/ZecneroMiner-Linux/releases/latest"
+	ReleasesPage = "https://github.com/mndgdd/ZecneroMiner-Linux/releases"
+)
+
+type Settings struct {
+	Wallet  string `json:"wallet"`
+	Threads int    `json:"threads"`
+	Lang    string `json:"lang"`
+	Mode    string `json:"mode"` // "pool" or "solo"
+}
+
+func homeDir() string {
+	if h, err := os.UserHomeDir(); err == nil && h != "" {
+		return h
+	}
+	return "."
+}
+
+func dataDir() string {
+	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+		return filepath.Join(d, "zecnero-miner-gui")
+	}
+	return filepath.Join(homeDir(), ".local", "share", "zecnero-miner-gui")
+}
+
+func configPath() string {
+	base := os.Getenv("XDG_CONFIG_HOME")
+	if base == "" {
+		base = filepath.Join(homeDir(), ".config")
+	}
+	return filepath.Join(base, "zecnero-miner-gui", "settings.json")
+}
+
+func exeDir() string {
+	p, err := os.Executable()
+	if err != nil {
+		return "."
+	}
+	return filepath.Dir(p)
+}
+
+// defaultThreads: half of the logical cores, rounded down to an even number.
+func defaultThreads() int {
+	cores := runtime.NumCPU()
+	if cores < 2 {
+		return 1
+	}
+	half := cores / 2
+	if half%2 != 0 {
+		half--
+	}
+	if half < 1 {
+		half = 1
+	}
+	return half
+}
+
+func threadChoices() []int {
+	cores := runtime.NumCPU()
+	out := []int{}
+	if cores < 2 {
+		return []int{1}
+	}
+	for i := 2; i <= cores; i += 2 {
+		out = append(out, i)
+	}
+	return out
+}
+
+func loadSettings() Settings {
+	s := Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool"}
+	b, err := os.ReadFile(configPath())
+	if err != nil {
+		return s
+	}
+	if err := json.Unmarshal(b, &s); err != nil {
+		return Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool"}
+	}
+	if strings.TrimSpace(s.Wallet) == "" {
+		s.Wallet = DefaultWallet
+	}
+	if s.Threads < 1 {
+		s.Threads = defaultThreads()
+	}
+	if s.Mode != "solo" {
+		s.Mode = "pool"
+	}
+	if s.Lang == "" {
+		s.Lang = "auto"
+	}
+	return s
+}
+
+func saveSettings(s Settings) error {
+	p := configPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+	b, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(p, append(b, '\n'), 0o644)
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zecnero Miner</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="win">
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="dot"></span>
+      <span id="t-title">Zecnero Miner</span>
+      <span class="tb-ver" id="t-ver"></span>
+    </div>
+    <select id="lang" title="Language"></select>
+  </div>
+
+  <div class="body">
+    <div class="hashline" id="hashline">--</div>
+    <div class="hashsub" id="hashsub">&nbsp;</div>
+
+    <div class="stats" id="stats">&nbsp;</div>
+
+    <div class="buttons">
+      <button id="btnPause">Pause</button>
+      <button id="btnRestart">Restart</button>
+      <button id="btnPool">Pool stats</button>
+      <button id="btnWallet">Create wallet</button>
+      <button id="btnQuit" class="danger">Quit</button>
+    </div>
+
+    <div class="lbl" id="t-walletLabel">Wallet address</div>
+    <div class="row">
+      <input id="wallet" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <button id="btnSave">Save &amp; apply</button>
+    </div>
+
+    <div class="row wrap">
+      <span class="lbl inline" id="t-mode">Mode</span>
+      <select id="mode">
+        <option value="pool">Pool</option>
+        <option value="solo">Solo</option>
+      </select>
+      <span class="lbl inline" id="t-threads">Threads</span>
+      <select id="threads"></select>
+      <span class="note" id="feeNote"></span>
+    </div>
+
+    <div class="lbl" id="t-log">Log</div>
+    <pre id="log"></pre>
+
+    <div class="footer">
+      <span id="installInfo"></span>
+      <button id="btnUpdate" class="link">Check update</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
