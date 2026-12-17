@@ -15,14 +15,6 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 - **Early issuance:** Shortly after launch, only about 17,000 ZMR had been issued. At block `2,840`, total block subsidy was approximately `17,750 ZMR`, including the 3% founder stream; the miner share before pool fees was approximately `17,218 ZMR`.
 - **Mining estimate:** An early-network estimate is about **0.2 ZMR per day per 1 kH/s**, before pool fees and difficulty changes. Actual earnings vary with network hashrate, difficulty, pool fees, uptime, and hardware efficiency.
 
-## Download
-
-- **Linux binary:** [zecnero-miner-gui](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/zecnero-miner-gui) (x86_64, static)
-- **Package (binary + installer + README):** [zecnero-miner-gui-linux-amd64.tar.gz](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/zecnero-miner-gui-linux-amd64.tar.gz)
-- **Release page:** [Latest Release](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest)
-- **Android APK:** [ZecneroMiner.apk](https://github.com/mndgdd/ZecneroMiner/releases/latest)
-- **Windows:** [ZecneroMiner-Windows](https://github.com/mndgdd/ZecneroMiner-Windows)
-
 ## Features
 
 * Pool mode: `stratum.zecnero.org:3334` (TLS, certificate pinned)
@@ -41,39 +33,7 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 curl -fsSL https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest/download/install.sh | bash
 ```
 
-The script puts `zecnero-miner-gui` in `~/.local/bin` (or `/usr/local/bin` when
-run as root), adds that directory to `PATH` in `~/.profile`, `~/.bashrc` and
-`~/.zshrc` (only if it is not already there), and adds a menu entry. Upgrades
-keep your settings.
-
-After the first install, open a new shell once (or run `hash -r`), then the
-command works from any directory:
-
-```bash
-zecnero-miner-gui --version        # global command
-command -v zecnero-miner-gui       # where it landed
-```
-
-Manual install — put the binary somewhere on `PATH`:
-
-```bash
-tar -xzf zecnero-miner-gui-linux-amd64.tar.gz
-sudo install -m 0755 zecnero-miner-gui /usr/local/bin/      # root: for all users
-# or, without root:
-mkdir -p ~/.local/bin && install -m 0755 zecnero-miner-gui ~/.local/bin/
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-zecnero-miner-gui
-```
-
-Build it yourself:
-
-```bash
-sudo apt install -y golang-go curl xz-utils     # or your distro's equivalent
-./build.sh            # downloads the official miner, verifies SHA256, builds dist/
-```
-
-`build.sh` needs Go 1.21+ and `xz`. It checks the miner tarball against
-`19c2fbb3…35bd` (see `build.sh`) before embedding it.
+Release page: [Latest Release](https://github.com/mndgdd/ZecneroMiner-Linux/releases/latest)
 
 ## Which Linux
 
