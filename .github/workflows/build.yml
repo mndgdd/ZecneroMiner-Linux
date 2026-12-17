@@ -18,14 +18,14 @@ jobs:
         with:
           go-version: "1.23"
 
+      - name: Build (downloads and verifies the official miner)
+        run: bash build.sh
+
       - name: Check the sources
         run: |
           go vet ./...
           gofmt -l . | tee /tmp/fmt
           test ! -s /tmp/fmt
-
-      - name: Build (downloads and verifies the official miner)
-        run: bash build.sh
 
       - name: Smoke test the binary
         run: |
