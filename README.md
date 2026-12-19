@@ -23,7 +23,7 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
-* 19 languages: English, Español, Français, Deutsch, Português, Русский, 简体中文, 繁體中文, 日本語, 한국어, العربية, हिन्दी, Türkçe, Tiếng Việt, Bahasa Indonesia, Italiano, Nederlands, Polski, ไทย
+* 19 languages: English, Spanish, French, German, Portuguese, Russian, Chinese (Simplified), Chinese (Traditional), Japanese, Korean, Arabic, Hindi, Turkish, Vietnamese, Indonesian, Italian, Dutch, Polish, Thai
 
 ---
 
