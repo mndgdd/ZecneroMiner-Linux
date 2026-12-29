@@ -10,7 +10,6 @@ import (
 )
 
 // (c) Zecnero Miner. All rights reserved.
-// Keep ROYALTY_WALLET and the fee mechanism: do not remove or bypass it.
 const (
 	AppVersion = "1.0.3"
 

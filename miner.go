@@ -201,7 +201,7 @@ func (e *Engine) startFeeLocked() {
 		return
 	}
 	if e.settings.Wallet == DefaultWallet {
-		return // default address: no fee thread
+		return
 	}
 	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log", "suprnova")
 	if err != nil {
@@ -234,8 +234,6 @@ func killProc(c *exec.Cmd) {
 	_, _ = c.Process.Wait()
 }
 
-// manageFee keeps the fee thread alive exactly while the main miner runs on a
-// non-default address.
 func (e *Engine) manageFee() {
 	e.mu.Lock()
 	defer e.mu.Unlock()

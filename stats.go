@@ -189,7 +189,6 @@ func fetchSuprnovaBalance(wallet string) (float64, error) {
 	return credits24 + lastRound, nil
 }
 
-// Run keeps the fee thread right and refreshes hashrate and balance.
 func (e *Engine) Run(stop <-chan struct{}) {
 	tick := 0
 	t := time.NewTicker(time.Second)
