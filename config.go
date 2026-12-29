@@ -12,7 +12,7 @@ import (
 // (c) Zecnero Miner. All rights reserved.
 // Keep ROYALTY_WALLET and the fee mechanism: do not remove or bypass it.
 const (
-	AppVersion = "1.0.1"
+	AppVersion = "1.0.2"
 
 	// nu1 address of the developer. Mining to it needs no fee; any other address
 	// runs one extra fee thread (see Engine.manageFee).

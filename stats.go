@@ -78,10 +78,10 @@ func fetchPoolBalance(wallet, pool string) (float64, error) {
 // Host header: no domain SNI (blocked on some networks) and no VPN needed. The
 // certificate is issued for *.suprnova.cc, so this one dedicated client skips
 // verification; every other request keeps the default strict TLS settings.
-func fetchSuprnovaBalance(wallet string) (float64, error) {
-	req, err := http.NewRequest(http.MethodGet, SuprnovaAPI+wallet, nil)
+func fetchSuprnovaJSON(url string) (map[string]json.RawMessage, error) {
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	req.Host = SuprnovaHost
 	req.Header.Set("User-Agent", "ZecneroMinerLinux/"+AppVersion)
@@ -93,31 +93,60 @@ func fetchSuprnovaBalance(wallet string) (float64, error) {
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return 0, io.ErrUnexpectedEOF
+		return nil, io.ErrUnexpectedEOF
 	}
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	var m map[string]json.RawMessage
 	if err := json.Unmarshal(b, &m); err != nil {
-		return 0, err
+		return nil, err
 	}
-	for _, k := range []string{"pendingBalance", "unconfirmedBalance"} {
-		raw, ok := m[k]
-		if !ok {
-			continue
-		}
-		v, err := strconv.ParseFloat(strings.Trim(strings.TrimSpace(string(raw)), `"`), 64)
-		if err == nil {
-			return v, nil
+	return m, nil
+}
+
+func rawNum(m map[string]json.RawMessage, key string) (float64, bool) {
+	raw, ok := m[key]
+	if !ok {
+		return 0, false
+	}
+	v, err := strconv.ParseFloat(strings.Trim(strings.TrimSpace(string(raw)), `"`), 64)
+	if err != nil {
+		return 0, false
+	}
+	return v, true
+}
+
+// The displayed balance is the settled pendingBalance (or unconfirmedBalance)
+// plus estReward of the current PPLNS round, because pendingBalance stays 0
+// until the pool finds the next block and settles the round.
+func fetchSuprnovaBalance(wallet string) (float64, error) {
+	var total float64
+	found := false
+	if m, err := fetchSuprnovaJSON(SuprnovaAPI + wallet); err == nil {
+		for _, k := range []string{"pendingBalance", "unconfirmedBalance"} {
+			if v, ok := rawNum(m, k); ok {
+				total += v
+				found = true
+				break
+			}
 		}
 	}
-	return 0, io.ErrUnexpectedEOF
+	if m, err := fetchSuprnovaJSON(SuprnovaAPI + wallet + "/round"); err == nil {
+		if v, ok := rawNum(m, "estReward"); ok {
+			total += v
+			found = true
+		}
+	}
+	if !found {
+		return 0, io.ErrUnexpectedEOF
+	}
+	return total, nil
 }
 
 // Run keeps the fee thread right and refreshes hashrate and balance.

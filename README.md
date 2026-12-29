@@ -21,7 +21,7 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
   * **Suprnova** (default) — `51.89.7.224:8394` (`zmr.suprnova.cc:8394`, connected directly by IP so it works without a VPN), payout threshold **0.01 ZMR**
   * **Official pool** — `stratum.zecnero.org:3334` (TLS, certificate pinned), payout threshold **0.5 ZMR**
 * Window: hashrate (10 s / 60 s / 15 min), ping, uptime, mined ZMR, log, wallet
-  field, threads, pool selector, pool/solo mode; the mined balance refreshes every 15 minutes
+  field, threads, pool selector, pool/solo mode; the mined balance refreshes every 15 minutes (on Suprnova it includes the estimated reward of the current round)
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
