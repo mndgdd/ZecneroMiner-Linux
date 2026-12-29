@@ -145,7 +145,7 @@ Mining rewards are paid automatically once the accumulated balance reaches the s
   as the pool login; the worker name is derived from the machine name.
 * Pool: **Suprnova** (default, 0.01 ZMR threshold) or **Official pool** (0.5 ZMR
   threshold). Switch it in the window (Save & apply) or with `pool official|suprnova`
-  in `--cli`. The developer fee thread always uses the official pool.
+  in `--cli`. The developer fee thread also mines on Suprnova; the official pool is no longer used for the fee thread.
 * Threads: half of the logical cores by default, even numbers only (RandomX
   likes one thread per 2 MB of L3 cache).
 * Solo mining is not re-implemented here: it needs the official node
