@@ -11,7 +11,7 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 
 - **Technology:** Zecnero is a fork of Zcash's Rust node Zebra and uses Zcash shielded addresses and zero-knowledge proofs. Payments are Orchard-only; mining rewards are the main transparent exception and must be shielded before they can be spent.
 - **Mining algorithm:** RandomX v2 with Zecnero's own salt, `rx/zecnero2`. It is designed for ordinary CPUs, so a supported CPU can mine without an ASIC or GPU.
-- **Supply:** The target cap is about 21 million ZMR. The protocol's final issuance is `20,999,993.5652 ZMR` after 30 halvings. The initial block reward is `6.25 ZMR`, halving every `1,680,000` blocks.
+- **Supply:** The target cap is about 21 million ZMR. The protocol's final issuance is `20,999,993.5652 ZMR` after 30 halvings.
 - **Early issuance:** Shortly after launch, only about 17,000 ZMR had been issued. At block `2,840`, total block subsidy was approximately `17,750 ZMR`, including the 3% founder stream; the miner share before pool fees was approximately `17,218 ZMR`.
 - **Mining estimate:** An early-network estimate is about **0.2 ZMR per day per 1 kH/s**, before pool fees and difficulty changes. Actual earnings vary with network hashrate, difficulty, pool fees, uptime, and hardware efficiency.
 
@@ -21,7 +21,7 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
   * **Suprnova** (default) — `51.89.7.224:8394` (`zmr.suprnova.cc:8394`, connected directly by IP so it works without a VPN), payout threshold **0.01 ZMR**
   * **Official pool** — `stratum.zecnero.org:3334` (TLS, certificate pinned), payout threshold **0.5 ZMR**
 * Window: hashrate (10 s / 60 s / 15 min), ping, uptime, mined ZMR, log, wallet
-  field, threads, pool selector, pool/solo mode; the mined balance refreshes every 15 minutes (on Suprnova it includes the estimated reward of the current round)
+  field, threads, pool selector, pool/solo mode; the mined balance refreshes every 30 minutes (on Suprnova it shows Credits 24h plus the latest Credit)
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
