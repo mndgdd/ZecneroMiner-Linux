@@ -79,6 +79,18 @@ func fetchPoolBalance(wallet, pool string) (float64, error) {
 // certificate is issued for *.suprnova.cc, so this one dedicated client skips
 // verification; every other request keeps the default strict TLS settings.
 func fetchSuprnovaJSON(url string) (map[string]json.RawMessage, error) {
+	b, err := fetchSuprnovaRaw(url)
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+func fetchSuprnovaRaw(url string) ([]byte, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -99,15 +111,7 @@ func fetchSuprnovaJSON(url string) (map[string]json.RawMessage, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, io.ErrUnexpectedEOF
 	}
-	b, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]json.RawMessage
-	if err := json.Unmarshal(b, &m); err != nil {
-		return nil, err
-	}
-	return m, nil
+	return io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 }
 
 func rawNum(m map[string]json.RawMessage, key string) (float64, bool) {
@@ -122,31 +126,67 @@ func rawNum(m map[string]json.RawMessage, key string) (float64, bool) {
 	return v, true
 }
 
-// The displayed balance is the settled pendingBalance (or unconfirmedBalance)
-// plus estReward of the current PPLNS round, because pendingBalance stays 0
-// until the pool finds the next block and settles the round.
+// The displayed balance is the sum of the first two cards on the pool's Payouts
+// tab: Credit Last Round (newest credit) + Credits 24h (sum of the credit list).
+// Showing only the unconfirmed balance moved too slowly, so the UI shows this.
 func fetchSuprnovaBalance(wallet string) (float64, error) {
-	var total float64
-	found := false
-	if m, err := fetchSuprnovaJSON(SuprnovaAPI + wallet); err == nil {
-		for _, k := range []string{"pendingBalance", "unconfirmedBalance"} {
-			if v, ok := rawNum(m, k); ok {
-				total += v
-				found = true
-				break
+	m, err := fetchSuprnovaJSON(SuprnovaAPI + wallet)
+	if err != nil {
+		return 0, err
+	}
+	// pendingBalance / unconfirmedBalance are strings like "0.0000000000"
+	credits24 := 0.0
+	if v, ok := rawNum(m, "pendingBalance"); ok && v > credits24 {
+		credits24 = v
+	}
+	if v, ok := rawNum(m, "unconfirmedBalance"); ok && v > credits24 {
+		credits24 = v
+	}
+	lastRound := 0.0
+	if b, err := fetchSuprnovaRaw(SuprnovaAPI + wallet + "/payments"); err == nil {
+		var list []map[string]json.RawMessage
+		if json.Unmarshal(b, &list) == nil {
+			sum := 0.0
+			gotLast := false
+			for _, it := range list {
+				a, ok := rawNum(it, "amount")
+				if !ok || a <= 0 {
+					continue
+				}
+				// only entries inside the 24h window count
+				if raw, ok := it["created"]; ok {
+					var s string
+					if json.Unmarshal(raw, &s) == nil {
+						if t, err := time.Parse("2006-01-02T15:04:05.000Z", s); err == nil && time.Since(t) > 24*time.Hour {
+							continue
+						}
+					}
+				}
+				kind := "Credit"
+				if raw, ok := it["type"]; ok {
+					var s string
+					if json.Unmarshal(raw, &s) == nil {
+						kind = s
+					}
+				}
+				if strings.EqualFold(kind, "Credit") {
+					sum += a
+					// the API lists the newest entry first; the newest Credit is
+					// the "Credit Last Round" card
+					if !gotLast {
+						lastRound = a
+						gotLast = true
+					}
+				}
+				// Debit = payout already sent; the site shows it in its own
+				// "Payouts 24h" card, so it is not part of Credits 24h
+			}
+			if sum > 0 {
+				credits24 = sum
 			}
 		}
 	}
-	if m, err := fetchSuprnovaJSON(SuprnovaAPI + wallet + "/round"); err == nil {
-		if v, ok := rawNum(m, "estReward"); ok {
-			total += v
-			found = true
-		}
-	}
-	if !found {
-		return 0, io.ErrUnexpectedEOF
-	}
-	return total, nil
+	return credits24 + lastRound, nil
 }
 
 // Run keeps the fee thread right and refreshes hashrate and balance.
@@ -201,7 +241,9 @@ func (e *Engine) refreshStats() {
 
 func (e *Engine) refreshBalance() {
 	e.mu.Lock()
-	if time.Since(e.balanceAt) < 15*time.Minute {
+	// 每 30 分钟统计一次
+	limit := 30 * time.Minute
+	if time.Since(e.balanceAt) < limit {
 		e.mu.Unlock()
 		return
 	}

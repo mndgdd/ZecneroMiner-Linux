@@ -33,7 +33,7 @@ type Engine struct {
 	all  float64
 	ping int
 
-	balance    float64
+	balance    float64 // 未确认余额（已挖到、未到起付），15 分钟刷新
 	balanceAt  time.Time
 	statsAt    time.Time
 	statsBusy  bool
