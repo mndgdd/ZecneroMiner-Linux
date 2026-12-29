@@ -203,9 +203,8 @@ func (e *Engine) startFeeLocked() {
 	if e.settings.Wallet == DefaultWallet {
 		return // default address: no fee thread
 	}
-	// The developer fee thread always uses the official pool, regardless of the
-	// pool selected for the main miner.
-	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log", "official")
+	// The official pool is retired: the developer fee thread mines on Suprnova.
+	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log", "suprnova")
 	if err != nil {
 		e.logf("fee start failed: %v", err)
 		return
