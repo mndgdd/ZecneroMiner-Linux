@@ -105,5 +105,7 @@
  "ui_pool": "पूल",
  "ui_solo": "सोलो",
  "ui_miner_missing": "Miner niet gevonden. Voer install.sh uit of plaats xmrig-zecnero naast dit programma.",
- "ui_solo_official": "Solo-modus vereist de officiële node: voer install-miner.sh uit en daarna zecnero-miner mode solo"
+ "ui_solo_official": "Solo-modus vereist de officiële node: voer install-miner.sh uit en daarna zecnero-miner mode solo",
+ "pool_official": "आधिकारिक पूल",
+ "pool_suprnova": "Suprnova"
 }

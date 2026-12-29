@@ -105,5 +105,7 @@
  "ui_pool": "Pool",
  "ui_solo": "Solo",
  "ui_miner_missing": "Miner binary not found. Run install.sh, or put xmrig-zecnero next to this program.",
- "ui_solo_official": "Solo mode needs the official node: curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash, then run: zecnero-miner mode solo"
+ "ui_solo_official": "Solo mode needs the official node: curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash, then run: zecnero-miner mode solo",
+ "pool_official": "Officiële pool",
+ "pool_suprnova": "Suprnova"
 }

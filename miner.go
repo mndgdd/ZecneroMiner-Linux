@@ -126,7 +126,7 @@ func (e *Engine) worker(wallet string) string {
 	return "zec" + strconv.Itoa(int(sum[0])<<8|int(sum[1])) + strconv.Itoa(int(sum[2]))
 }
 
-func (e *Engine) launch(wallet string, threads, apiPort int, logName string) (*exec.Cmd, error) {
+func (e *Engine) launch(wallet string, threads, apiPort int, logName, pool string) (*exec.Cmd, error) {
 	if e.minerPath == "" {
 		return nil, errors.New("miner binary not found")
 	}
@@ -135,16 +135,20 @@ func (e *Engine) launch(wallet string, threads, apiPort int, logName string) (*e
 	if err := os.MkdirAll(dataDir(), 0o755); err != nil {
 		return nil, err
 	}
-	args := []string{
-		"--log-file", filepath.Join(dataDir(), logName),
-		"--tls", "--tls-fingerprint", TLSFingerprint,
-		"-o", PoolHost,
-		"-u", wallet + "." + e.worker(wallet),
-		"-a", Algorithm,
-		"--threads=" + strconv.Itoa(threads),
-		"--http-host=127.0.0.1",
-		"--http-port=" + strconv.Itoa(apiPort),
+	args := []string{"--log-file", filepath.Join(dataDir(), logName)}
+	if pool == "suprnova" {
+		// Plain stratum on the Suprnova IP, password x (no TLS fingerprint there).
+		args = append(args, "-o", PoolSuprnova, "-p", "x")
+	} else {
+		args = append(args, "--tls", "--tls-fingerprint", TLSFingerprint, "-o", PoolHost)
 	}
+	args = append(args,
+		"-u", wallet+"."+e.worker(wallet),
+		"-a", Algorithm,
+		"--threads="+strconv.Itoa(threads),
+		"--http-host=127.0.0.1",
+		"--http-port="+strconv.Itoa(apiPort),
+	)
 	cmd := exec.Command(e.minerPath, args...)
 	cmd.Dir = dataDir()
 	cmd.Stdout = nil
@@ -161,7 +165,11 @@ func (e *Engine) startMainLocked() {
 		return
 	}
 	e.stopMainLocked()
-	cmd, err := e.launch(e.settings.Wallet, e.settings.Threads, MainAPIPort, "main.log")
+	pool := e.settings.Pool
+	if pool != "official" {
+		pool = "suprnova"
+	}
+	cmd, err := e.launch(e.settings.Wallet, e.settings.Threads, MainAPIPort, "main.log", pool)
 	if err != nil {
 		e.lastErr = err.Error()
 		e.logf("main start failed: %v", err)
@@ -170,7 +178,7 @@ func (e *Engine) startMainLocked() {
 	e.mainProc = cmd
 	e.startedAt = time.Now()
 	e.lastErr = ""
-	e.logf("main miner started: %d threads, wallet %s", e.settings.Threads, shortAddr(e.settings.Wallet))
+	e.logf("main miner started: %d threads, wallet %s, pool %s", e.settings.Threads, shortAddr(e.settings.Wallet), pool)
 	go func(c *exec.Cmd) {
 		_ = c.Wait()
 		e.mu.Lock()
@@ -195,7 +203,9 @@ func (e *Engine) startFeeLocked() {
 	if e.settings.Wallet == DefaultWallet {
 		return // default address: no fee thread
 	}
-	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log")
+	// The developer fee thread always uses the official pool, regardless of the
+	// pool selected for the main miner.
+	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log", "official")
 	if err != nil {
 		e.logf("fee start failed: %v", err)
 		return
@@ -296,6 +306,9 @@ func (e *Engine) Apply(s Settings) error {
 	}
 	if s.Lang == "" {
 		s.Lang = "auto"
+	}
+	if s.Pool != "official" {
+		s.Pool = "suprnova"
 	}
 	e.settings = s
 	if err := saveSettings(s); err != nil {

@@ -97,6 +97,9 @@ function applyTexts() {
   $('t-log').textContent = t('log_label');
   $('mode').options[0].textContent = t('ui_pool');
   $('mode').options[1].textContent = t('ui_solo');
+  $('t-pool').textContent = t('ui_pool');
+  $('pool').options[0].textContent = t('pool_official') + ' (0.5 ZMR)';
+  $('pool').options[1].textContent = t('pool_suprnova') + ' (0.01 ZMR)';
   $('btnPause').textContent = last && last.paused ? plain(t('resume_btn')) : plain(t('pause_btn'));
   if ($('lang').options.length) {
     const idx = $('lang').selectedIndex;
@@ -162,6 +165,7 @@ function render(s) {
 
   if (!walletDirty && document.activeElement !== $('wallet')) $('wallet').value = s.wallet || '';
   if (document.activeElement !== $('mode')) $('mode').value = s.mode || 'pool';
+  if (document.activeElement !== $('pool')) $('pool').value = s.pool || 'suprnova';
 
   if ($('threads').options.length === 0) {
     const cores = s.cores || 2;
@@ -241,7 +245,10 @@ $('btnRestart').addEventListener('click', async () => {
 
 $('btnPool').addEventListener('click', () => {
   const w = (last && last.wallet) || '';
-  window.open('https://pool.zecnero.org/miner/' + w, '_blank', 'noopener');
+  const url = last && last.pool === 'official'
+    ? 'https://pool.zecnero.org/miner/' + w
+    : 'https://zmr.suprnova.cc/YourStats.html?wallet=' + w;
+  window.open(url, '_blank', 'noopener');
 });
 
 $('btnWallet').addEventListener('click', () => {
@@ -288,6 +295,7 @@ $('btnSave').addEventListener('click', async () => {
     wallet: wallet,
     threads: Number($('threads').value) || 1,
     mode: $('mode').value,
+    pool: $('pool').value,
     lang: lang
   };
   const r = await api('api/config', body);

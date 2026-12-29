@@ -105,5 +105,7 @@
  "ui_pool": "Pool",
  "ui_solo": "Solo",
  "ui_miner_missing": "ไม่พบไมเนอร์ กรุณารัน install.sh หรือวาง xmrig-zecnero ไว้ข้างโปรแกรม",
- "ui_solo_official": "โหมดโซโลต้องใช้โหนดอย่างเป็นทางการ: รัน install-miner.sh แล้วรัน zecnero-miner mode solo"
+ "ui_solo_official": "โหมดโซโลต้องใช้โหนดอย่างเป็นทางการ: รัน install-miner.sh แล้วรัน zecnero-miner mode solo",
+ "pool_official": "Pool chính thức",
+ "pool_suprnova": "Suprnova"
 }

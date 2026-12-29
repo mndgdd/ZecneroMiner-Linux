@@ -105,5 +105,7 @@
  "ui_pool": "礦池",
  "ui_solo": "單挖",
  "ui_miner_missing": "Madenci bulunamadı. install.sh çalıştırın veya xmrig-zecnero dosyasını programın yanına koyun.",
- "ui_solo_official": "Solo modu resmi düğüm gerektirir: install-miner.sh çalıştırın, sonra zecnero-miner mode solo"
+ "ui_solo_official": "Solo modu resmi düğüm gerektirir: install-miner.sh çalıştırın, sonra zecnero-miner mode solo",
+ "pool_official": "官方礦池",
+ "pool_suprnova": "Suprnova"
 }

@@ -17,9 +17,11 @@ Zecnero (ZMR) is a fair-launch, CPU-mined privacy proof-of-work coin. Its mainne
 
 ## Features
 
-* Pool mode: `stratum.zecnero.org:3334` (TLS, certificate pinned)
+* Pool mode with a pool selector:
+  * **Suprnova** (default) — `51.89.7.224:8394` (`zmr.suprnova.cc:8394`, connected directly by IP so it works without a VPN), payout threshold **0.01 ZMR**
+  * **Official pool** — `stratum.zecnero.org:3334` (TLS, certificate pinned), payout threshold **0.5 ZMR**
 * Window: hashrate (10 s / 60 s / 15 min), ping, uptime, mined ZMR, log, wallet
-  field, threads, pool/solo mode
+  field, threads, pool selector, pool/solo mode; the mined balance refreshes every 15 minutes
 * Minimize-friendly: the page can be minimized or closed; mining continues while
   the program runs, and **Pause / Stop** is always available
 * Terminal mode (`--cli`) for servers and headless machines
@@ -135,12 +137,15 @@ Opening other programs will slow the miner down and reduce the displayed H/s, be
 
 ### Payout
 
-Mining rewards are paid automatically once the accumulated balance reaches **0.5 ZMR**. No manual withdrawal is required; the reward is sent directly to the mining address you filled in (your wallet address).
+Mining rewards are paid automatically once the accumulated balance reaches the selected pool's threshold: **0.01 ZMR** on Suprnova (default) or **0.5 ZMR** on the official pool. No manual withdrawal is required; the reward is sent directly to the mining address you filled in (your wallet address).
 
 ## Wallets and threads
 
 * The wallet field must be a Zecnero address starting with `nu1`. Yours is used
   as the pool login; the worker name is derived from the machine name.
+* Pool: **Suprnova** (default, 0.01 ZMR threshold) or **Official pool** (0.5 ZMR
+  threshold). Switch it in the window (Save & apply) or with `pool official|suprnova`
+  in `--cli`. The developer fee thread always uses the official pool.
 * Threads: half of the logical cores by default, even numbers only (RandomX
   likes one thread per 2 MB of L3 cache).
 * Solo mining is not re-implemented here: it needs the official node
@@ -156,14 +161,14 @@ Mining rewards are paid automatically once the accumulated balance reaches **0.5
 | --- | --- |
 | `~/.local/share/zecnero-miner-gui/bin/xmrig-zecnero` | the miner, extracted from this binary on first run |
 | `~/.local/share/zecnero-miner-gui/main.log` | miner log (also shown in the window) |
-| `~/.config/zecnero-miner-gui/settings.json` | wallet, threads, language, mode |
+| `~/.config/zecnero-miner-gui/settings.json` | wallet, threads, language, mode, pool |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
 | Window does not open | no desktop session: the program says so and starts `--cli`. Install a browser (`xdg-utils`) or use `--headless` + SSH forwarding. |
-| "Connecting to pool…" forever | check outbound TCP 3334, and that the system clock is right (TLS). |
+| "Connecting to pool…" forever | check outbound TCP 8394 (Suprnova) or 3334 (official pool), and that the system clock is right (TLS, official pool only). |
 | `xmrig-zecnero not found` | you replaced the binary with a build that has no miner inside: run `install.sh`, or put the official `xmrig-zecnero` next to the program. |
 | 0 H/s with accepted shares | CPU is throttled or the pool rejected the TLS pin because a proxy rewrites traffic. |
 | Solo option does nothing | the official node is not installed; see above. |

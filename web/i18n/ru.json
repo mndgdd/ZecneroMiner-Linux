@@ -105,5 +105,7 @@
  "ui_pool": "Пул",
  "ui_solo": "Соло",
  "ui_miner_missing": "لم يتم العثور على برنامج التعدين. شغّل install.sh أو ضع xmrig-zecnero بجانب البرنامج.",
- "ui_solo_official": "وضع المنفرد يحتاج العقدة الرسمية: شغّل install-miner.sh ثم zecnero-miner mode solo"
+ "ui_solo_official": "وضع المنفرد يحتاج العقدة الرسمية: شغّل install-miner.sh ثم zecnero-miner mode solo",
+ "pool_official": "Официальный пул",
+ "pool_suprnova": "Suprnova"
 }

@@ -105,5 +105,7 @@
  "ui_pool": "Havuz",
  "ui_solo": "Solo",
  "ui_miner_missing": "Nie znaleziono koparki. Uruchom install.sh lub umieść xmrig-zecnero obok programu.",
- "ui_solo_official": "Tryb solo wymaga oficjalnego węzła: uruchom install-miner.sh, potem zecnero-miner mode solo"
+ "ui_solo_official": "Tryb solo wymaga oficjalnego węzła: uruchom install-miner.sh, potem zecnero-miner mode solo",
+ "pool_official": "Resmi havuz",
+ "pool_suprnova": "Suprnova"
 }

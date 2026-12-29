@@ -105,5 +105,7 @@
  "ui_pool": "プール",
  "ui_solo": "ソロ",
  "ui_miner_missing": "Không tìm thấy miner. Chạy install.sh hoặc đặt xmrig-zecnero cạnh chương trình.",
- "ui_solo_official": "Chế độ solo cần node chính thức: chạy install-miner.sh rồi zecnero-miner mode solo"
+ "ui_solo_official": "Chế độ solo cần node chính thức: chạy install-miner.sh rồi zecnero-miner mode solo",
+ "pool_official": "公式プール",
+ "pool_suprnova": "Suprnova"
 }

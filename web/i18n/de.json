@@ -105,5 +105,7 @@
  "ui_pool": "Pool",
  "ui_solo": "Solo",
  "ui_miner_missing": "マイナーが見つかりません。install.sh を実行するか、xmrig-zecnero を同じフォルダに置いてください。",
- "ui_solo_official": "ソロモードには公式ノードが必要です: curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash を実行し、zecnero-miner mode solo を実行してください"
+ "ui_solo_official": "ソロモードには公式ノードが必要です: curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash を実行し、zecnero-miner mode solo を実行してください",
+ "pool_official": "Offizieller Pool",
+ "pool_suprnova": "Suprnova"
 }

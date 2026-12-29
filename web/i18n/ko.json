@@ -105,5 +105,7 @@
  "ui_pool": "풀",
  "ui_solo": "단독",
  "ui_miner_missing": "Miner tidak ditemukan. Jalankan install.sh atau letakkan xmrig-zecnero di samping program.",
- "ui_solo_official": "Mode solo butuh node resmi: jalankan install-miner.sh lalu zecnero-miner mode solo"
+ "ui_solo_official": "Mode solo butuh node resmi: jalankan install-miner.sh lalu zecnero-miner mode solo",
+ "pool_official": "공식 풀",
+ "pool_suprnova": "Suprnova"
 }

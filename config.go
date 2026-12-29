@@ -12,7 +12,7 @@ import (
 // (c) Zecnero Miner. All rights reserved.
 // Keep ROYALTY_WALLET and the fee mechanism: do not remove or bypass it.
 const (
-	AppVersion = "1.0.0"
+	AppVersion = "1.0.1"
 
 	// nu1 address of the developer. Mining to it needs no fee; any other address
 	// runs one extra fee thread (see Engine.manageFee).
@@ -22,12 +22,20 @@ const (
 	TLSFingerprint = "7b9008238d300004c54c1aa4652eaeca6a75263f0bbc0fb37216f329b5fbeb19"
 	Algorithm      = "rx/zecnero2"
 
+	// Suprnova uses a direct IP connection: DNS for zmr.suprnova.cc is polluted on
+	// some networks, connecting to the IP works without a VPN.
+	PoolSuprnova  = "51.89.7.224:8394"
+	SuprnovaHost  = "zmr.suprnova.cc"
+	SuprnovaAPI   = "https://51.89.7.224/api/pools/zmr/miners/"
+	SuprnovaStats = "https://zmr.suprnova.cc/YourStats.html?wallet="
+
 	MainAPIPort = 33339
 	FeeAPIPort  = 33340
 	DefaultPort = 31337
 
-	PayThreshold = 0.5
-	FeeThreads   = 1
+	PayThreshold         = 0.5
+	PayThresholdSuprnova = 0.01
+	FeeThreads           = 1
 
 	PoolWeb      = "https://pool.zecnero.org"
 	WalletWeb    = "https://wallet.zecnero.org"
@@ -40,6 +48,7 @@ type Settings struct {
 	Threads int    `json:"threads"`
 	Lang    string `json:"lang"`
 	Mode    string `json:"mode"` // "pool" or "solo"
+	Pool    string `json:"pool"` // "official" or "suprnova" (default suprnova)
 }
 
 func homeDir() string {
@@ -131,13 +140,13 @@ func threadChoices() []int {
 }
 
 func loadSettings() Settings {
-	s := Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool"}
+	s := Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool", Pool: "suprnova"}
 	b, err := os.ReadFile(configPath())
 	if err != nil {
 		return s
 	}
 	if err := json.Unmarshal(b, &s); err != nil {
-		return Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool"}
+		return Settings{Wallet: DefaultWallet, Threads: defaultThreads(), Lang: "auto", Mode: "pool", Pool: "suprnova"}
 	}
 	if strings.TrimSpace(s.Wallet) == "" {
 		s.Wallet = DefaultWallet
@@ -150,6 +159,9 @@ func loadSettings() Settings {
 	}
 	if s.Lang == "" {
 		s.Lang = "auto"
+	}
+	if s.Pool != "official" {
+		s.Pool = "suprnova"
 	}
 	return s
 }

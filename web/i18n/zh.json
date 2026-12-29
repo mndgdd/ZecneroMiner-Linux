@@ -105,5 +105,7 @@
  "ui_pool": "矿池",
  "ui_solo": "单挖",
  "ui_miner_missing": "माइनर नहीं मिला। install.sh चलाएँ या xmrig-zecnero को इस प्रोग्राम के पास रखें।",
- "ui_solo_official": "सोलो मोड के लिए आधिकारिक नोड चाहिए: install-miner.sh चलाएँ फिर zecnero-miner mode solo"
+ "ui_solo_official": "सोलो मोड के लिए आधिकारिक नोड चाहिए: install-miner.sh चलाएँ फिर zecnero-miner mode solo",
+ "pool_official": "官方矿池",
+ "pool_suprnova": "Suprnova"
 }

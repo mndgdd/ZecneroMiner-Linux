@@ -1,11 +1,13 @@
 package main
 
 import (
+	"crypto/tls"
 	"encoding/json"
 	"io"
 	"net/http"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -49,9 +51,12 @@ func fetchSummary(port int) (*summaryResp, error) {
 }
 
 // fetchPoolBalance asks the pool what the address has mined so far (ZMR).
-func fetchPoolBalance(wallet string) (float64, error) {
+func fetchPoolBalance(wallet, pool string) (float64, error) {
 	if len(wallet) < 60 {
 		return 0, nil
+	}
+	if pool == "suprnova" {
+		return fetchSuprnovaBalance(wallet)
 	}
 	resp, err := httpClient.Get(PoolWeb + "/api/miner/" + wallet)
 	if err != nil {
@@ -69,6 +74,52 @@ func fetchPoolBalance(wallet string) (float64, error) {
 	return p.Miner.Balance / 1e8, nil
 }
 
+// fetchSuprnovaBalance calls the Suprnova public stats API directly by IP with a
+// Host header: no domain SNI (blocked on some networks) and no VPN needed. The
+// certificate is issued for *.suprnova.cc, so this one dedicated client skips
+// verification; every other request keeps the default strict TLS settings.
+func fetchSuprnovaBalance(wallet string) (float64, error) {
+	req, err := http.NewRequest(http.MethodGet, SuprnovaAPI+wallet, nil)
+	if err != nil {
+		return 0, err
+	}
+	req.Host = SuprnovaHost
+	req.Header.Set("User-Agent", "ZecneroMinerLinux/"+AppVersion)
+	client := &http.Client{
+		Timeout: 12 * time.Second,
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		},
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 0, io.ErrUnexpectedEOF
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return 0, err
+	}
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(b, &m); err != nil {
+		return 0, err
+	}
+	for _, k := range []string{"pendingBalance", "unconfirmedBalance"} {
+		raw, ok := m[k]
+		if !ok {
+			continue
+		}
+		v, err := strconv.ParseFloat(strings.Trim(strings.TrimSpace(string(raw)), `"`), 64)
+		if err == nil {
+			return v, nil
+		}
+	}
+	return 0, io.ErrUnexpectedEOF
+}
+
 // Run keeps the fee thread right and refreshes hashrate and balance.
 func (e *Engine) Run(stop <-chan struct{}) {
 	tick := 0
@@ -84,7 +135,7 @@ func (e *Engine) Run(stop <-chan struct{}) {
 			if tick%2 == 0 {
 				e.refreshStats()
 			}
-			// refreshBalance throttles itself to every 25 minutes; asking it more
+			// refreshBalance throttles itself to every 15 minutes; asking it more
 			// often means a new wallet shows its mined amount right away.
 			if tick%30 == 0 {
 				e.refreshBalance()
@@ -121,25 +172,33 @@ func (e *Engine) refreshStats() {
 
 func (e *Engine) refreshBalance() {
 	e.mu.Lock()
-	if time.Since(e.balanceAt) < 25*time.Minute {
+	if time.Since(e.balanceAt) < 15*time.Minute {
 		e.mu.Unlock()
 		return
 	}
 	wallet := e.settings.Wallet
+	pool := e.settings.Pool
 	e.balanceAt = time.Now()
 	e.mu.Unlock()
 
 	go func() {
-		b, err := fetchPoolBalance(wallet)
+		b, err := fetchPoolBalance(wallet, pool)
 		if err != nil {
 			return
 		}
 		e.mu.Lock()
-		if e.settings.Wallet == wallet {
+		if e.settings.Wallet == wallet && e.settings.Pool == pool {
 			e.balance = b
 		}
 		e.mu.Unlock()
 	}()
+}
+
+func payThreshold(pool string) float64 {
+	if pool == "suprnova" {
+		return PayThresholdSuprnova
+	}
+	return PayThreshold
 }
 
 // UIState is what the window polls twice a second.
@@ -154,6 +213,7 @@ type UIState struct {
 	IsDefault  bool    `json:"isDefaultWallet"`
 	Threads    int     `json:"threads"`
 	Mode       string  `json:"mode"`
+	Pool       string  `json:"pool"`
 	Lang       string  `json:"lang"`
 	Hash10     float64 `json:"hash10"`
 	Hash60     float64 `json:"hash60"`
@@ -181,6 +241,10 @@ func (e *Engine) State() UIState {
 		up = int(time.Since(e.startedAt).Minutes())
 	}
 	running, _ := e.feeStateLocked()
+	pool := e.settings.Pool
+	if pool != "official" {
+		pool = "suprnova"
+	}
 	return UIState{
 		Version:    AppVersion,
 		Paused:     e.paused,
@@ -192,6 +256,7 @@ func (e *Engine) State() UIState {
 		IsDefault:  e.settings.Wallet == DefaultWallet,
 		Threads:    e.settings.Threads,
 		Mode:       e.settings.Mode,
+		Pool:       pool,
 		Lang:       e.settings.Lang,
 		Hash10:     e.hash[0],
 		Hash60:     e.hash[1],
@@ -201,7 +266,7 @@ func (e *Engine) State() UIState {
 		Ping:       e.ping,
 		UptimeMin:  up,
 		Balance:    e.balance,
-		PayTo:      PayThreshold,
+		PayTo:      payThreshold(pool),
 		Cores:      runtime.NumCPU(),
 		Error:      e.lastErr,
 		FeeThreads: FeeThreads,

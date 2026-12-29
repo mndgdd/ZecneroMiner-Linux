@@ -105,5 +105,7 @@
  "ui_pool": "Pool",
  "ui_solo": "Solo",
  "ui_miner_missing": "找不到礦工程式，請執行 install.sh，或把 xmrig-zecnero 放到本程式同目錄。",
- "ui_solo_official": "單挖模式需要官方節點：先執行 curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash，再執行 zecnero-miner mode solo"
+ "ui_solo_official": "單挖模式需要官方節點：先執行 curl -fsSL https://downloads.zecnero.org/mainnet/install-miner.sh | bash，再執行 zecnero-miner mode solo",
+ "pool_official": "Pool officiel",
+ "pool_suprnova": "Suprnova"
 }

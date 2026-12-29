@@ -13,7 +13,7 @@ func printBanner(eng *Engine, url string, headless bool) {
 	fmt.Printf("Zecnero Miner for Linux v%s\n", AppVersion)
 	fmt.Printf("Miner : %s\n", orNone(eng.minerPath))
 	fmt.Printf("Wallet: %s\n", s.Wallet)
-	fmt.Printf("Threads: %d   Mode: %s\n", s.Threads, s.Mode)
+	fmt.Printf("Threads: %d   Mode: %s   Pool: %s\n", s.Threads, s.Mode, s.Pool)
 	if eng.minerPath == "" {
 		fmt.Println("WARNING: xmrig-zecnero not found. Run install.sh, or put it next to this program.")
 	}
@@ -35,7 +35,7 @@ func printBanner(eng *Engine, url string, headless bool) {
 func runCLI(eng *Engine) {
 	printBanner(eng, "", false)
 	eng.Start()
-	fmt.Println("Commands: start | stop | status | wallet <nu1...> | threads <n> | mode pool|solo | log | help | quit")
+	fmt.Println("Commands: start | stop | status | wallet <nu1...> | threads <n> | mode pool|solo | pool official|suprnova | log | help | quit")
 	in := bufio.NewReader(os.Stdin)
 	for {
 		fmt.Print("zecnero> ")
@@ -101,13 +101,25 @@ func runCLI(eng *Engine) {
 				fmt.Println("solo needs the official node: run install-miner.sh first")
 			}
 			fmt.Println("mode set to", fields[1])
+		case "pool":
+			if len(fields) < 2 || (fields[1] != "official" && fields[1] != "suprnova") {
+				fmt.Println("usage: pool official|suprnova")
+				continue
+			}
+			s := eng.Settings()
+			s.Pool = fields[1]
+			if err := eng.Apply(s); err != nil {
+				fmt.Println("rejected:", err)
+				continue
+			}
+			fmt.Println("pool set to", fields[1], "- miner restarted")
 		case "log":
 			fmt.Println(eng.Log())
 		case "quit", "exit":
 			eng.Shutdown()
 			return
 		case "help":
-			fmt.Println("start | stop | status | wallet <nu1...> | threads <n> | mode pool|solo | log | quit")
+			fmt.Println("start | stop | status | wallet <nu1...> | threads <n> | mode pool|solo | pool official|suprnova | log | quit")
 		default:
 			fmt.Println("unknown command, type help")
 		}
@@ -122,7 +134,7 @@ func printStatus(eng *Engine) {
 	} else if !st.Mining {
 		state = "starting"
 	}
-	fmt.Printf("state  : %s   mode: %s   threads: %d\n", state, st.Mode, st.Threads)
+	fmt.Printf("state  : %s   mode: %s   pool: %s   threads: %d\n", state, st.Mode, st.Pool, st.Threads)
 	fmt.Printf("hash   : %s  (10s)  %s (60s)  %s (15m)\n",
 		fmtHash(st.Hash10), fmtHash(st.Hash60), fmtHash(st.Hash900))
 	fmt.Printf("ping   : %d ms   uptime: %dm\n", st.Ping, st.UptimeMin)

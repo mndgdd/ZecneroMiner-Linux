@@ -105,5 +105,7 @@
  "ui_pool": "المجمع",
  "ui_solo": "منفرد",
  "ui_miner_missing": "Miner non trovato. Esegui install.sh o metti xmrig-zecnero accanto al programma.",
- "ui_solo_official": "La modalità solo richiede il nodo ufficiale: esegui install-miner.sh poi zecnero-miner mode solo"
+ "ui_solo_official": "La modalità solo richiede il nodo ufficiale: esegui install-miner.sh poi zecnero-miner mode solo",
+ "pool_official": "المجمع الرسمي",
+ "pool_suprnova": "Suprnova"
 }
