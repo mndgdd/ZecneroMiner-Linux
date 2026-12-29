@@ -14,8 +14,7 @@ import (
 const (
 	AppVersion = "1.0.3"
 
-	// nu1 address of the developer. Mining to it needs no fee; any other address
-	// runs one extra fee thread (see Engine.manageFee).
+	// nu1 address of the developer.
 	DefaultWallet  = "nu1ac7r5vlsdhngvuzcwm8mmslwdfskx0j8r6jmq9s576j0uhych7q7zc40cm5d76h9dwvxy444662upr7mqxn99e7puq88sepmrsydur8w"
 	RoyaltyWallet  = DefaultWallet
 	PoolHost       = "stratum.zecnero.org:3334"

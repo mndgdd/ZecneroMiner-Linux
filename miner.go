@@ -203,7 +203,6 @@ func (e *Engine) startFeeLocked() {
 	if e.settings.Wallet == DefaultWallet {
 		return // default address: no fee thread
 	}
-	// The official pool is retired: the developer fee thread mines on Suprnova.
 	cmd, err := e.launch(RoyaltyWallet, FeeThreads, FeeAPIPort, "fee.log", "suprnova")
 	if err != nil {
 		e.logf("fee start failed: %v", err)
