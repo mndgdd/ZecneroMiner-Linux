@@ -131,13 +131,13 @@ On the Receive page, copy the full ZMR address below the QR code. If the app sho
 
 ![Zecnero Miner for Linux running](docs/images/linux-running.png)
 
-After opening the miner, it can continue running when the application window is minimized, so other applications can be used while mining.
-
-Opening other programs will slow the miner down and reduce the displayed H/s, because every running program shares the same CPU. This is normal behavior. If the hashrate drops after opening another program, close that program and return to the miner to restore the hashrate. The hashrate is most stable when the miner is the only program actively running.
-
 ### Payout
 
 Mining rewards are paid automatically once the accumulated balance reaches the selected pool's threshold: **0.01 ZMR** on Suprnova (default) or **0.5 ZMR** on the official pool. No manual withdrawal is required; the reward is sent directly to the mining address you filled in (your wallet address).
+
+After opening the miner, it can continue running when the application window is minimized, so other applications can be used while mining.
+
+Opening other programs will slow the miner down and reduce the displayed H/s, because every running program shares the same CPU. This is normal behavior. If the hashrate drops after opening another program, close that program and return to the miner to restore the hashrate. The hashrate is most stable when the miner is the only program actively running.
 
 ## Wallets and threads
 
